@@ -75,6 +75,9 @@ export function useAuth() {
     // Logout
     function logout() {
         localStorage.removeItem("isAuthenticated");
+        localStorage.removeItem("user");
+        localStorage.removeItem("isAdmin");
+        localStorage.removeItem("authToken");
         // localStorage.removeItem("user");
         localStorage.removeItem("isAdmin");
     }

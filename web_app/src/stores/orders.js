@@ -1,110 +1,44 @@
-import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
+import api from '@/services/api'        
 
-export const useOrdersStore = defineStore('orders',  {
-   state: () => {
-        const orders= {
-            0:{
-                id: 1,
-                customer_id: 2,
-                product_id: 4,
-                quantity: 1,
-                total_paid: 1800,
-                status: "processing"
-            },
-            1:{
-                id: 2,
-                customer_id: 3,
-                product_id: 2,
-                quantity: 2,
-                total_paid: 4000,
-                status: "fulfilled"
-            },
-            2:{
-                id: 3,
-                customer_id: 1,
-                product_id: 4,
-                quantity: 1,
-                total_paid: 1800,
-                status: "fulfilled"
-            },
-            3:{
-                id: 4,
-                customer_id: 5,
-                product_id: 3,
-                quantity: 1,
-                total_paid: 1800,
-                status: "fulfilled"
-            },
-            4:{
-                id: 5,
-                customer_id: 3,
-                product_id: 2,
-                quantity: 1,
-                total_paid: 1800,
-                status: "processing"
-            },
-            5:{
-                id: 6,
-                customer_id: 1,
-                product_id: 2,
-                quantity: 1,
-                total_paid: 2000,
-                status: "fulfilled"
-            }
+export const useOrdersStore = defineStore('orders', {
+  
+  state: () => ({
+    orders: {}
+  }),
+
+  actions: {
+    
+    async fetchAllOrders(token) {
+      const response = await api.get('fetchAllOrders', {
+        
+        headers: {
+          
+          Authorization: `Bearer ${token}`
         }
-       
-        return{
-            orders
+      })
+      this.orders = response.data
+    },
+
+    checkout(payload) {
+      const existingKeys = Object.keys(this.orders).map(Number)
+    
+      let nextKey = (existingKeys.length > 0 ? Math.max(...existingKeys) : 0) + 1
+
+      Object.values(payload).forEach((cartItem) => {
+        const calculatedTotalPaid = Number(cartItem.price) * Number(cartItem.quantity)
+
+        this.orders[nextKey] = {
+          id: nextKey,
+          customer_id: 4,           // TODO: get id from user data
+          product_id: cartItem.id,
+          quantity: cartItem.quantity,
+          total_paid: calculatedTotalPaid,
+          status: 'processing'
         }
-   },
-   actions:{
-        checkout(payload) {
-            //get the last key in the object
-            const existingKeys = Object.keys(this.orders).map(Number);
-            const maxKey = existingKeys.length > 0 ? Math.max(...existingKeys) : 0;
-            const nextKey = maxKey + 1;
-            
-            // Loop through each item in the cart object
-            Object.values(payload).forEach((cartItem) => {
-                
-                const calculatedTotalPaid = Number(cartItem.price) * Number(cartItem.quantity)
 
-                const newOrder = {
-                id: nextKey,
-                customer_id: 4, //to do: get id from user data
-                product_id: cartItem.id,       
-                quantity: cartItem.quantity,
-                total_paid: calculatedTotalPaid, 
-                status: "processing"           
-                }
-
-                this.orders[nextKey] = {
-                ...newOrder,
-                id: nextKey
-            };
-            })
-            
-        },
-       completeOrder(id) {
-            // find the order in the object
-            const order = Object.entries(this.orders).find(
-                ([key, item]) => item.id === id //compare the ids
-            );
-
-            if (!order) {
-                console.error(`No order found with id: ${id}`);
-                return;
-            }
-
-            const [objectKey] = order;
-
-            //replace the existing order data with what was received in payload
-            this.orders[objectKey] = {
-                ...this.orders[objectKey], 
-                status: 'fulfilled'
-            };
-        },
-   },
-   persist: true,
+        nextKey++   
+      })
+    }
+  }
 })

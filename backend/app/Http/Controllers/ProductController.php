@@ -19,14 +19,17 @@ class ProductController extends Controller
     }
 
     //add product
-    public function store(Request $request)
-    {
+    public function store(Request $request){
+    $path = "";
+    if($request->hasFile('image')){
+        $path = $request->file('image')->store('products','public');
+    }
         try{
             $product = new Product();
             $product->name = $request->name;
             $product->category_id = $request->category_id;
             $product->price = $request->price;
-            $product->image = $request->image;
+            $product->image = $path;
             $product->availability = $request->availability;
             $product->description = $request->description;
             $product->save();
